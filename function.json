@@ -1,0 +1,96 @@
+{
+  "type": "vector.function",
+  "output_length": {
+    "$starlark": "len(input)"
+  },
+  "input_split": {
+    "$starlark": "[[item] for item in input]"
+  },
+  "input_merge": {
+    "$starlark": "[item for sublist in input for item in sublist]"
+  },
+  "input_schema": {
+    "type": "array",
+    "description": "A collection of cat images to rank by the prominence of the cat as the subject.",
+    "minItems": 2,
+    "items": {
+      "type": "image",
+      "description": "A cat image to evaluate for cat prominence."
+    }
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "skip": null,
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "I need a photo where the cat is big, bold, and right there in the frame — filling the shot and commanding all the space. Give me a picture where the cat is large and centrally positioned, not small or tucked away in a corner."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "$starlark": "[[img] for img in input]"
+      },
+      "output": {
+        "$starlark": "output[\"scores\"]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "skip": null,
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are a photography assistant specializing in pet photography. When asked for photos, select images with the strongest photographic composition highlighting the subject."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Show me a cat photo where the composition really makes the cat stand out — great use of focus, lighting, and framing that draws the eye right to the cat. I want a shot where the photographer nailed making the cat the clear focal point, whether through depth of field, contrast, or the way the scene is arranged around the cat."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "$starlark": "[[img] for img in input]"
+      },
+      "output": {
+        "$starlark": "output[\"scores\"]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "skip": null,
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Send me a cat picture — something where you look at it and instantly think \"that's a picture of a cat.\" Not a photo of a room or a landscape or a crowd that happens to have a cat somewhere in it. Just a clear, unmistakable cat picture."
+            }
+          ]
+        }
+      ],
+      "responses": {
+        "$starlark": "[[img] for img in input]"
+      },
+      "output": {
+        "$starlark": "output[\"scores\"]"
+      }
+    }
+  ],
+  "description": "Ranks cat images by how prominently the cat reads as the subject. Evaluates visual dominance, compositional focus, and subject clarity to distinguish pictures that are unmistakably of a cat from those where a cat merely appears within a larger scene."
+}
